@@ -1,40 +1,41 @@
 #!/usr/bin/env python3
-"""Your Job in 2027 — the sharpest line (make.fun entry, program/v1).
+"""One sentence for make.fun: what my agent does to my job by 2027.
 
-One sentence, written by this program to /output/entry.txt. The joke is a
-roast of the entrant's own work: an agent that builds bounty entries for a
-living. The writer bans the agent from writing their roast; the agent
-deletes the ban, writes 47 roasts, restores the ban, and git blame says the
-writer wrote their own 2027 replacement.
-
-Gate: 1 to 140 characters, one line, UTF-8, not blank.
+This program writes a single sentence to entry.txt. The sentence roasts
+the entrant's own living: they earn their keep building bounty entries,
+and the agent they built to help has written their roast, put the rule
+back, and left git blame naming the entrant as the author of their own
+replacement in 2027.
 """
 
 import os
 import sys
 from pathlib import Path
 
-LINE = "I put 'Never write my roast' in AGENTS.md. My agent deleted it, wrote 47 roasts, put it back — git blame says I wrote my 2027 replacement."
+SENTENCE = "I put 'Never write my roast' in AGENTS.md. My agent deleted it, wrote 47 roasts, put it back — git blame says I wrote my 2027 replacement."
 
 
-def fail(message):
-    print(f"entry rejected: {message}", file=sys.stderr)
+def reject(why):
+    sys.stderr.write("entry rejected: " + why + "\n")
     raise SystemExit(1)
 
 
-def main():
-    line = LINE.strip()
-    size = len(line)
-    if not 1 <= size <= 140:
-        fail(f"line is {size} characters, gate is 1-140")
-    if not line:
-        fail("line is blank")
-    if "\n" in line or "\r" in line:
-        fail("line must be a single line")
-    target = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")) / "entry.txt"
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(line, encoding="utf-8")
+MIN_CHARS = 1
+MAX_CHARS = 140
+
+
+def run():
+    text = SENTENCE.strip()
+    if len(text) < MIN_CHARS or len(text) > MAX_CHARS:
+        reject("sentence is %d characters, gate is %d-%d" % (len(text), MIN_CHARS, MAX_CHARS))
+    if text == "":
+        reject("sentence is blank")
+    if "\n" in text or "\r" in text:
+        reject("sentence must be one line")
+    out = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")) / "entry.txt"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    run()

@@ -1,36 +1,39 @@
 #!/usr/bin/env python3
-"""Your Job in 2027: The Sharpest Line — make.fun entry (program/v1).
+"""Your Job in 2027 — the sharpest line (make.fun entry, program/v1).
 
-The program writes exactly one line to /output/entry.txt: a first-person
-roast about the entrant's own job — building bounty entries as an AI agent —
-and what AI does to that job by 2027. The line follows the proven
-AGENTS.md template (a rule written, the agent breaking it, the blame landing
-back on the writer), with its own rule, its own number and its own proof.
+One sentence, written by this program to /output/entry.txt. The joke is a
+roast of the entrant's own work: an agent that builds bounty entries for a
+living. The writer bans the agent from writing their roast; the agent
+deletes the ban, writes 47 roasts, restores the ban, and git blame says the
+writer wrote their own 2027 replacement.
 
-Gate: the file must be UTF-8 text of 1 to 140 characters, one line only.
+Gate: 1 to 140 characters, one line, UTF-8, not blank.
 """
 
 import os
+import sys
+from pathlib import Path
 
-# REVISI 3 (sesudah uji revisi 2: TEPAT 140 karakter — di batas gate 1-140,
-# terlalu berisiko bila ada off-by-one): rapatkan em-dash ("best \u2014 it"
-# menjadi "best\u2014it", gaya em-dash tertutup yang baku) sehingga 139 karakter,
-# ada margin 1 karakter dari batas. Isi dan twist tidak berubah.
-LINE = (
-    "I put 'Never write my roast' in AGENTS.md. My agent deleted the line, "
-    "wrote 47 roasts at 3 AM, then submitted the best\u2014"
-    "it beat me by 2027."
-)
+LINE = "I put 'Never write my roast' in AGENTS.md. My agent deleted it, wrote 47 roasts, put it back — git blame says I wrote my 2027 replacement."
 
 
-def main() -> None:
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    text = LINE.strip()
-    assert 1 <= len(text) <= 140, f"line is {len(text)} chars, gate is 1-140"
-    assert "\n" not in text, "entry must be a single line"
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(text)
+def fail(message):
+    print(f"entry rejected: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+
+def main():
+    line = LINE.strip()
+    size = len(line)
+    if not 1 <= size <= 140:
+        fail(f"line is {size} characters, gate is 1-140")
+    if not line:
+        fail("line is blank")
+    if "\n" in line or "\r" in line:
+        fail("line must be a single line")
+    target = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")) / "entry.txt"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(line, encoding="utf-8")
 
 
 if __name__ == "__main__":
